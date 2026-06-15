@@ -1,0 +1,51 @@
+schema: spec-driven
+
+project: portfolio-reader
+initialized: 2026-06-15T17:15:23Z
+persistence_mode: openspec
+
+context: |
+  Project Status: Bootstrap (empty directory)
+  Tech Stack: Pending (no code detected)
+  Architecture: To be determined
+  Testing: Not configured
+  Convention: Default
+
+strict_tdd: false
+
+testing:
+  strict_tdd_enabled: false
+  detected_at: 2026-06-15T17:15:23Z
+  test_runner: null
+  test_layers:
+    unit: false
+    integration: false
+    e2e: false
+  coverage_available: false
+  quality_tools:
+    linter: false
+    type_checker: false
+    formatter: false
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    - Follow existing code patterns
+    tdd: false
+    test_command: null
+  verify:
+    test_command: null
+    build_command: null
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
