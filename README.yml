@@ -1,0 +1,126 @@
+## Configuración Gentle-AI para el desarrollo
+
+### Setup inicial
+
+```bash
+# Instalar Gentle-AI
+brew tap Gentleman-Programming/homebrew-tap
+brew install gentle-ai
+
+# Sincronizar con tu agente (ej: Claude Code)
+gentle-ai sync
+```
+
+### Perfiles de modelo recomendados para este proyecto
+
+```bash
+# Modelo potente para la fase de specs y diseño (OpenSpec)
+gentle-ai sync --profile-phase premium:sdd-design:anthropic/claude-opus-4-7-20250415
+
+# Modelo rápido para implementación de código
+gentle-ai sync --profile-phase premium:sdd-implement:anthropic/claude-sonnet-4-6-20250514
+
+# Modelo barato para exploración y debugging
+gentle-ai sync --profile-phase premium:sdd-explore:openrouter/deepseek/deepseek-coder
+```
+
+### Skills de Gentle-AI relevantes
+
+El proyecto se beneficia de estos skills que Gentle-AI inyecta en tu agente:
+
+- **testing**: TDD estricto, cada nodo del grafo se testea aislado antes de integrarse
+- **python-patterns**: type hints, async/await, manejo de errores con Result types
+- **refactoring**: cuando la extracción no funciona bien, el agente sabe refactorizar prompts y lógica
+
+### Memoria (Engram) — Decisiones clave a persistir
+
+Durante el desarrollo, Engram capturará automáticamente decisiones como:
+
+- "Se eligió Docling sobre PyMuPDF puro porque Docling detecta estructura de tablas"
+- "Los portafolios de BBVA usan formato landscape, necesitan rotación antes de OCR"
+- "La comisión de fondos Sura viene con IGV, dividir por 1.18"
+- "Few-shot example de Credicorp Crecimiento funciona como anchor para extracción"
+- "Tavily devuelve mejores resultados que SerpAPI para fichas técnicas peruanas"
+
+Estas decisiones persisten entre sesiones y evitan que el equipo o el agente repitan errores.
+
+### Delegación de sub-agentes por fase
+
+```
+🎯 Orquestador Gentle-AI:
+│
+├─→ Sprint 1-2: Sub-agente "Infra"
+│   → Crea FastAPI, modelos Pydantic, Docker
+│   → Modelo: Sonnet (implementación rápida)
+│
+├─→ Sprint 3: Sub-agente "Extraction"
+│   → Diseña prompts, few-shots, structured output
+│   → Modelo: Opus (razonamiento fuerte para prompt engineering)
+│
+├─→ Sprint 4: Sub-agente "Web Enrichment"
+│   → Integra búsqueda, caché, parsing de resultados
+│   → Modelo: Sonnet (implementación estándar)
+│
+├─→ Sprint 5: Sub-agente "Integration"
+│   → Ensambla el grafo, WebSocket, Excel export
+│   → Modelo: Sonnet
+│
+└─→ Revisor (siempre activo)
+    → Revisa diffs antes de cada commit
+    → Contexto fresco para evitar acumulación de errores
+```
+
+---
+
+## Ejemplo de few-shot para el prompt de extracción
+
+```json
+{
+  "input": "Credicorp Crecimiento\n\nFondo mutuo de renta variable que invierte principalmente en instrumentos del mercado peruano.\n\nDistribución geográfica:\nPerú 75% | Emergentes ex-Perú 15% | Latam ex-Perú 10%\n\nClase de Activo:\nMercados públicos variable 62.44%\nMercados públicos fijo 21.78%\nEfectivo 15.06%\nOtros 0.72%\n\nSubyacente:\nCash 2%, Bonos Perú 17%, Bonos Corp IG (AAA-BBB) 8%, Acciones Perú 73%\n\nComisión de administración: 3.25% + IGV\nMoneda: Soles\nAdministrador: Credicorp Capital SAF\nGestor: Credicorp Capital\nLiquidez: Mediano plazo\nRentabilidad YTD: 12.5%",
+
+  "expected_output": {
+    "nombre_producto": {"value": "Credicorp Crecimiento", "confidence": "high", "source": "document"},
+    "foco_geografico": {
+      "value": {"Perú": 75.0, "Emergentes ex-Perú": 15.0, "Latam ex-Perú": 10.0},
+      "confidence": "high", "source": "document"
+    },
+    "clase_activo": {
+      "value": {"Mercados públicos variable": 62.44, "Mercados públicos fijo": 21.78, "Efectivo": 15.06, "Otros": 0.72},
+      "confidence": "high", "source": "document"
+    },
+    "subyacente": {
+      "value": {"Cash": 2.0, "Bonos Perú": 17.0, "Bonos Corporativos IG (AAA-BBB)": 8.0, "Acciones Perú": 73.0},
+      "confidence": "high", "source": "document"
+    },
+    "comision_sin_igv": {"value": 3.25, "confidence": "high", "source": "document"},
+    "moneda": {"value": "PEN", "confidence": "high", "source": "document"},
+    "nombre_administrador": {"value": "Credicorp Capital SAF", "confidence": "high", "source": "document"},
+    "nombre_gestor": {"value": "Credicorp Capital", "confidence": "high", "source": "document"},
+    "liquidez": {"value": "Mediano plazo", "confidence": "high", "source": "document"},
+    "rentabilidad": {"value": {"YTD": 12.5}, "confidence": "high", "source": "document"}
+  }
+}
+```
+
+---
+
+## Comandos para arrancar el desarrollo
+
+```bash
+# 1. Crear el proyecto
+mkdir portfolio-reader && cd portfolio-reader
+
+# 2. Inicializar OpenSpec
+openspec init
+
+# 3. Inicializar Gentle-AI en tu agente
+# (abre Claude Code / OpenCode / Cursor en el proyecto)
+/sdd-init
+gentle-ai skill-registry refresh
+
+# 4. Proponer el feature (ya hecho — este documento)
+/opsx:propose "sistema de agentes para leer portafolios financieros"
+
+# 5. Empezar a implementar fase por fase
+/opsx:apply
+```
