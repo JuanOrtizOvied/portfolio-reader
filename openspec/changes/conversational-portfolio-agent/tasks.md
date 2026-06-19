@@ -2,13 +2,13 @@
 
 ## Fase 1 — Proyecto base y modelos (Sprint 1)
 
-- [ ] **1.1** Inicializar proyecto Python: `pyproject.toml` con dependencias (fastapi, langgraph, langchain-anthropic, docling, tavily-python, openpyxl, pydantic, python-multipart)
-- [ ] **1.2** Definir modelos Pydantic: `PortfolioFund`, `FundAttribute`, `FundAnalysis`, `ConversationState`
-- [ ] **1.3** Crear app FastAPI con health check, CORS, configuración
-- [ ] **1.4** Implementar `POST /api/v1/chat` con upload multipart (texto + archivos)
-- [ ] **1.5** Implementar `GET /api/v1/chat/{session_id}/history`
-- [ ] **1.6** Setup Docker Compose (FastAPI + PostgreSQL)
-- [ ] **1.7** Tests de endpoints con httpx + pytest
+- [x] **1.1** Inicializar proyecto Python: `pyproject.toml` con dependencias (fastapi, langgraph, langchain-anthropic, docling, tavily-python, openpyxl, pydantic, python-multipart)
+- [x] **1.2** Definir modelos Pydantic: `PortfolioFund`, `FundAttribute`, `FundAnalysis`, `ConversationState`
+- [x] **1.3** Crear app FastAPI con health check, CORS, configuración
+- [x] **1.4** Implementar `POST /api/v1/chat` con upload multipart (texto + archivos)
+- [x] **1.5** Implementar `GET /api/v1/chat/{session_id}/history`
+- [x] **1.6** Setup Docker Compose (FastAPI + PostgreSQL)
+- [x] **1.7** Tests de endpoints con httpx + pytest
 
 ## Fase 2 — Grafo conversacional base (Sprint 2)
 
