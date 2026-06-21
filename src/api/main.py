@@ -27,7 +27,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="Conversational portfolio advisor agent for Peruvian mutual funds",
+        description="Conversational portfolio advisor agent for Peruvian investment funds",
         lifespan=lifespan,
     )
 

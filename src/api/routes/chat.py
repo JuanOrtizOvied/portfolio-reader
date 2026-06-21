@@ -10,8 +10,10 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import JSONResponse
+from langchain_core.messages import HumanMessage
 
+from src.agents.graph import portfolio_graph
+from src.agents.state import ConversationState
 from src.api.schemas.conversation import ChatResponse, HistoryResponse
 from src.core.config import get_settings
 
@@ -21,29 +23,32 @@ router = APIRouter(tags=["chat"])
 # In-memory session store
 # Replaced by PostgreSQL persistence in a later phase.
 # ---------------------------------------------------------------------------
-_sessions: dict[str, dict[str, Any]] = {}
+_sessions: dict[str, ConversationState] = {}
 
 
-def _get_or_create_session(session_id: str | None) -> str:
-    """Return an existing session ID or create a new one."""
+def _get_or_create_session(session_id: str | None) -> tuple[str, ConversationState]:
+    """Return an existing session or create a new one."""
     if session_id and session_id in _sessions:
-        return session_id
+        return session_id, _sessions[session_id]
 
     new_id = session_id or str(uuid.uuid4())
-    _sessions[new_id] = {
+    new_state: ConversationState = {
         "messages": [],
+        "uploaded_documents": [],
         "portfolio_funds": [],
         "portfolio_confirmed": False,
         "fund_analyses": [],
         "investigation_progress": {},
-        "uploaded_documents": [],
+        "intent": "general_chat",
+        "session_id": new_id,
         "web_search_cache": {},
     }
-    return new_id
+    _sessions[new_id] = new_state
+    return new_id, new_state
 
 
 def _validate_upload(file: UploadFile) -> None:
-    """Raise HTTPException if the file type or size is not allowed."""
+    """Raise HTTPException if the file type is not allowed."""
     settings = get_settings()
     if file.content_type not in settings.allowed_file_types:
         raise HTTPException(
@@ -53,6 +58,14 @@ def _validate_upload(file: UploadFile) -> None:
                 f"Allowed types: {settings.allowed_file_types}"
             ),
         )
+
+
+def _extract_last_ai_message(state: ConversationState) -> str:
+    """Return the content of the last AI message in state."""
+    for msg in reversed(state.get("messages", [])):
+        if hasattr(msg, "type") and msg.type == "ai":
+            return str(msg.content)
+    return "I processed your request."
 
 
 # ---------------------------------------------------------------------------
@@ -86,33 +99,58 @@ async def chat(
     for file in files:
         _validate_upload(file)
 
-    sid = _get_or_create_session(session_id)
-    session = _sessions[sid]
+    sid, session = _get_or_create_session(session_id)
 
-    # Record user message
-    if message:
-        session["messages"].append({"role": "user", "content": message})
+    # Build the human message (text + file names if present)
+    message_content: str | list[Any]
+    if files and message:
+        file_names = [f.filename for f in files]
+        message_content = f"{message} [Archivos adjuntos: {', '.join(file_names)}]"
+    elif files:
+        file_names = [f.filename for f in files]
+        message_content = f"[Archivos adjuntos: {', '.join(file_names)}]"
+    else:
+        message_content = message or ""
 
-    # TODO (Phase 2+): route message through LangGraph graph
-    # For now return a placeholder acknowledgement
-    file_info = ""
-    if files:
-        names = [f.filename for f in files]
-        file_info = f" I also received {len(files)} file(s): {', '.join(names)}."
+    # Append the user message to the current state for the graph invocation
+    # We pass the current state with the new human message; LangGraph merges it
+    invoke_state: dict = dict(session)
+    invoke_state["messages"] = [*session.get("messages", []), HumanMessage(content=message_content)]
 
-    agent_reply = (
-        f"Hello! I received your message.{file_info} "
-        "I will help you analyze your portfolio. "
-        "Please tell me about your mutual fund investments."
-    )
+    # Run the graph
+    result_state: ConversationState = portfolio_graph.invoke(invoke_state)  # type: ignore[arg-type]
 
-    session["messages"].append({"role": "assistant", "content": agent_reply})
+    # Persist the updated state
+    _sessions[sid] = result_state
+
+    # Build the history list for GET /history (simple role/content dicts)
+    messages_for_history = []
+    for msg in result_state.get("messages", []):
+        if hasattr(msg, "type"):
+            role = "user" if msg.type == "human" else "assistant"
+            messages_for_history.append({"role": role, "content": str(msg.content)})
+
+    # Store formatted messages for history endpoint
+    _sessions[sid]["_history"] = messages_for_history  # type: ignore[typeddict-unknown-key]
+
+    agent_reply = _extract_last_ai_message(result_state)
+
+    # Convert TypedDict portfolio funds to serialisable dicts
+    portfolio_funds_out = [
+        {
+            "nombre": f["nombre"],
+            "gestora": f["gestora"],
+            "monto": f.get("monto"),
+            "moneda": f.get("moneda", "PEN"),
+        }
+        for f in result_state.get("portfolio_funds", [])
+    ]
 
     return ChatResponse(
         session_id=sid,
         message=agent_reply,
-        portfolio_funds=session["portfolio_funds"],
-        portfolio_confirmed=session["portfolio_confirmed"],
+        portfolio_funds=portfolio_funds_out,  # type: ignore[arg-type]
+        portfolio_confirmed=result_state.get("portfolio_confirmed", False),
         investigation_complete=False,
     )
 
@@ -136,7 +174,15 @@ async def get_history(session_id: str) -> HistoryResponse:
         )
 
     session = _sessions[session_id]
+    # Use the formatted history if available, otherwise build from state messages
+    history = session.get("_history", [])  # type: ignore[typeddict-item]
+    if not history:
+        for msg in session.get("messages", []):
+            if hasattr(msg, "type"):
+                role = "user" if msg.type == "human" else "assistant"
+                history.append({"role": role, "content": str(msg.content)})
+
     return HistoryResponse(
         session_id=session_id,
-        messages=session["messages"],
+        messages=history,
     )

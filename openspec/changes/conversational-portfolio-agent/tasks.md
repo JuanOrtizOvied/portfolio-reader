@@ -12,13 +12,13 @@
 
 ## Fase 2 — Grafo conversacional base (Sprint 2)
 
-- [ ] **2.1** Definir `ConversationState` como TypedDict de LangGraph
-- [ ] **2.2** Implementar nodo **ROUTER**: clasificar intent del mensaje (upload, modify, confirm, question, export, chat)
-- [ ] **2.3** Implementar nodo **CHAT**: conversación general con system prompt del asesor financiero
-- [ ] **2.4** Implementar nodo **CONFIRM_PORTFOLIO**: presentar resumen y pedir confirmación
-- [ ] **2.5** Implementar nodo **UPDATE_PORTFOLIO**: agregar, modificar, eliminar fondos del estado
-- [ ] **2.6** Ensamblar el StateGraph base con routing condicional
-- [ ] **2.7** Tests del flujo conversacional: saludo → descripción verbal → confirmación
+- [x] **2.1** Definir `ConversationState` como TypedDict de LangGraph
+- [x] **2.2** Implementar nodo **ROUTER**: clasificar intent del mensaje (upload, modify, confirm, question, export, chat)
+- [x] **2.3** Implementar nodo **CHAT**: conversación general con system prompt del asesor financiero
+- [x] **2.4** Implementar nodo **CONFIRM_PORTFOLIO**: presentar resumen y pedir confirmación
+- [x] **2.5** Implementar nodo **UPDATE_PORTFOLIO**: agregar, modificar, eliminar fondos del estado
+- [x] **2.6** Ensamblar el StateGraph base con routing condicional
+- [x] **2.7** Tests del flujo conversacional: saludo → descripción verbal → confirmación
 
 ## Fase 3 — Procesamiento de documentos (Sprint 3)
 

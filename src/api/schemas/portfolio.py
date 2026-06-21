@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class PortfolioFund(BaseModel):
-    """A single mutual fund in the investor's portfolio."""
+    """A single fund in the investor's portfolio."""
 
     nombre: str = Field(..., description="Fund name as it appears in statements")
     gestora: str = Field(..., description="Asset management company name")
