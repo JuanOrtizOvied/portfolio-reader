@@ -1,13 +1,14 @@
 """Main LangGraph StateGraph for the portfolio advisor agent.
 
-Graph topology (Fase 2):
+Graph topology (Fase 2-4):
 
-    START → ROUTER → conditional_edge → {CHAT, CONFIRM_PORTFOLIO, UPDATE_PORTFOLIO}
-                                       → END
+    START → ROUTER → conditional_edge → {CHAT, CONFIRM_PORTFOLIO, UPDATE_PORTFOLIO,
+                                          PROCESS_DOCS, PRESENT_RESULTS}
+
+    CONFIRM_PORTFOLIO → conditional_edge → INVESTIGATE (if confirmed) | END
 
 Placeholder edges for future phases:
-    PROCESS_DOCS, INVESTIGATE, PRESENT_RESULTS are wired as stubs
-    that fall through to CHAT until their nodes are implemented.
+    PRESENT_RESULTS is wired as a stub until Phase 5.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.agents.nodes.chat import chat_node
 from src.agents.nodes.confirm_portfolio import confirm_portfolio_node
+from src.agents.nodes.investigate import investigate_node
 from src.agents.nodes.process_docs import process_docs_node
 from src.agents.nodes.router import (
     ASK_QUESTION,
@@ -47,22 +49,6 @@ NODE_PRESENT_RESULTS = "present_results"
 # ---------------------------------------------------------------------------
 # Placeholder stubs for future phases
 # ---------------------------------------------------------------------------
-
-
-def _investigate_stub(state: ConversationState) -> dict:
-    """Stub for INVESTIGATE node (implemented in Phase 4)."""
-    from langchain_core.messages import AIMessage
-
-    return {
-        "messages": [
-            AIMessage(
-                content=(
-                    "La investigación automática de fondos estará disponible próximamente. "
-                    "Tu portafolio está confirmado y listo para ser analizado."
-                )
-            )
-        ]
-    }
 
 
 def _present_results_stub(state: ConversationState) -> dict:
@@ -99,6 +85,13 @@ def _route_by_intent(state: ConversationState) -> str:
     return routing.get(intent, NODE_CHAT)
 
 
+def _route_after_confirm(state: ConversationState) -> str:
+    """After CONFIRM_PORTFOLIO, proceed to INVESTIGATE if portfolio is confirmed."""
+    if state.get("portfolio_confirmed", False):
+        return NODE_INVESTIGATE
+    return END
+
+
 # ---------------------------------------------------------------------------
 # Graph assembly
 # ---------------------------------------------------------------------------
@@ -117,8 +110,10 @@ def build_graph() -> StateGraph:
     # Add Phase 3 node — real implementation
     graph.add_node(NODE_PROCESS_DOCS, process_docs_node)
 
+    # Add Phase 4 node — real implementation
+    graph.add_node(NODE_INVESTIGATE, investigate_node)
+
     # Add placeholder nodes for future phases
-    graph.add_node(NODE_INVESTIGATE, _investigate_stub)
     graph.add_node(NODE_PRESENT_RESULTS, _present_results_stub)
 
     # Entry point → ROUTER
@@ -137,13 +132,22 @@ def build_graph() -> StateGraph:
         },
     )
 
-    # All terminal nodes → END
+    # All terminal nodes → END (except CONFIRM_PORTFOLIO which may chain to INVESTIGATE)
     graph.add_edge(NODE_CHAT, END)
-    graph.add_edge(NODE_CONFIRM_PORTFOLIO, END)
     graph.add_edge(NODE_UPDATE_PORTFOLIO, END)
     graph.add_edge(NODE_PROCESS_DOCS, END)
     graph.add_edge(NODE_INVESTIGATE, END)
     graph.add_edge(NODE_PRESENT_RESULTS, END)
+
+    # CONFIRM_PORTFOLIO → INVESTIGATE (if confirmed) or END
+    graph.add_conditional_edges(
+        NODE_CONFIRM_PORTFOLIO,
+        _route_after_confirm,
+        {
+            NODE_INVESTIGATE: NODE_INVESTIGATE,
+            END: END,
+        },
+    )
 
     return graph
 

@@ -33,14 +33,14 @@
 
 ## Fase 4 — Investigación de fondos (Sprint 4)
 
-- [ ] **4.1** Diseñar prompt de extracción con schema Pydantic, categorías predefinidas, y few-shots peruanos
-- [ ] **4.2** Implementar sub-grafo **fund_research**: buscar en docs → buscar en web → extraer → validar
-- [ ] **4.3** Integrar Tavily para búsqueda web con queries orientados a fondos peruanos
-- [ ] **4.4** Implementar lógica de prioridad de fuentes: documento > web > inferencia
-- [ ] **4.5** Implementar validación de reglas de negocio (porcentajes suman ~100%, comisión en rango, moneda válida)
-- [ ] **4.6** Implementar caché de búsquedas web por sesión
-- [ ] **4.7** Implementar nodo **INVESTIGATE**: orquestar investigación de todos los fondos con progreso
-- [ ] **4.8** Tests de extracción contra golden files
+- [x] **4.1** Diseñar prompt de extracción con schema Pydantic, categorías predefinidas, y few-shots peruanos
+- [x] **4.2** Implementar sub-grafo **fund_research**: buscar en docs → buscar en web → extraer → validar
+- [x] **4.3** Integrar Tavily para búsqueda web con queries orientados a fondos peruanos
+- [x] **4.4** Implementar lógica de prioridad de fuentes: documento > web > inferencia
+- [x] **4.5** Implementar validación de reglas de negocio (porcentajes suman ~100%, comisión en rango, moneda válida)
+- [x] **4.6** Implementar caché de búsquedas web por sesión
+- [x] **4.7** Implementar nodo **INVESTIGATE**: orquestar investigación de todos los fondos con progreso
+- [x] **4.8** Tests de extracción contra golden files
 
 ## Fase 5 — Presentación y export (Sprint 5)
 
