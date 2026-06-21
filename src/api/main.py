@@ -9,6 +9,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes.chat import router as chat_router
+from src.api.routes.export import router as export_router
+from src.api.routes.websocket import router as ws_router
 from src.core.config import get_settings
 
 
@@ -42,6 +44,8 @@ def create_app() -> FastAPI:
 
     # Routers
     app.include_router(chat_router, prefix="/api/v1")
+    app.include_router(export_router, prefix="/api/v1")
+    app.include_router(ws_router, prefix="/api/v1")
 
     # Health check
     @app.get("/health", tags=["health"])

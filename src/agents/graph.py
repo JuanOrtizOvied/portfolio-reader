@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from src.agents.nodes.chat import chat_node
 from src.agents.nodes.confirm_portfolio import confirm_portfolio_node
 from src.agents.nodes.investigate import investigate_node
+from src.agents.nodes.present_results import present_results_node
 from src.agents.nodes.process_docs import process_docs_node
 from src.agents.nodes.router import (
     ASK_QUESTION,
@@ -52,7 +53,7 @@ NODE_PRESENT_RESULTS = "present_results"
 
 
 def _present_results_stub(state: ConversationState) -> dict:
-    """Stub for PRESENT_RESULTS node (implemented in Phase 5)."""
+    """Stub for PRESENT_RESULTS node (kept for reference — replaced in Phase 5)."""
     from langchain_core.messages import AIMessage
 
     return {
@@ -113,8 +114,8 @@ def build_graph() -> StateGraph:
     # Add Phase 4 node — real implementation
     graph.add_node(NODE_INVESTIGATE, investigate_node)
 
-    # Add placeholder nodes for future phases
-    graph.add_node(NODE_PRESENT_RESULTS, _present_results_stub)
+    # Add Phase 5 node — real implementation
+    graph.add_node(NODE_PRESENT_RESULTS, present_results_node)
 
     # Entry point → ROUTER
     graph.add_edge(START, NODE_ROUTER)

@@ -44,11 +44,11 @@
 
 ## Fase 5 — Presentación y export (Sprint 5)
 
-- [ ] **5.1** Implementar nodo **PRESENT_RESULTS**: formatear análisis completo con fuentes citadas
-- [ ] **5.2** Implementar export a Excel con openpyxl (una hoja por fondo + hoja resumen)
-- [ ] **5.3** Implementar `GET /api/v1/chat/{session_id}/export`
-- [ ] **5.4** Implementar WebSocket para streaming de respuestas y progreso de investigación
-- [ ] **5.5** Tests end-to-end del flujo completo: subir docs → conversar → confirmar → investigar → exportar
+- [x] **5.1** Implementar nodo **PRESENT_RESULTS**: formatear análisis completo con fuentes citadas
+- [x] **5.2** Implementar export a Excel con openpyxl (una hoja por fondo + hoja resumen)
+- [x] **5.3** Implementar `GET /api/v1/chat/{session_id}/export`
+- [x] **5.4** Implementar WebSocket para streaming de respuestas y progreso de investigación
+- [x] **5.5** Tests end-to-end del flujo completo: subir docs → conversar → confirmar → investigar → exportar
 
 ## Fase 6 — Refinamiento y producción (Sprint 6)
 
