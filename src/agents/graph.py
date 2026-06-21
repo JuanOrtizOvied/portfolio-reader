@@ -16,6 +16,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.agents.nodes.chat import chat_node
 from src.agents.nodes.confirm_portfolio import confirm_portfolio_node
+from src.agents.nodes.process_docs import process_docs_node
 from src.agents.nodes.router import (
     ASK_QUESTION,
     CONFIRM_PORTFOLIO,
@@ -46,23 +47,6 @@ NODE_PRESENT_RESULTS = "present_results"
 # ---------------------------------------------------------------------------
 # Placeholder stubs for future phases
 # ---------------------------------------------------------------------------
-
-
-def _process_docs_stub(state: ConversationState) -> dict:
-    """Stub for PROCESS_DOCS node (implemented in Phase 3)."""
-    from langchain_core.messages import AIMessage
-
-    return {
-        "messages": [
-            AIMessage(
-                content=(
-                    "Recibí tus documentos. El procesamiento automático estará disponible "
-                    "en la siguiente versión. Por ahora, describe verbalmente los fondos "
-                    "que aparecen en tus documentos."
-                )
-            )
-        ]
-    }
 
 
 def _investigate_stub(state: ConversationState) -> dict:
@@ -130,8 +114,10 @@ def build_graph() -> StateGraph:
     graph.add_node(NODE_CONFIRM_PORTFOLIO, confirm_portfolio_node)
     graph.add_node(NODE_UPDATE_PORTFOLIO, update_portfolio_node)
 
+    # Add Phase 3 node — real implementation
+    graph.add_node(NODE_PROCESS_DOCS, process_docs_node)
+
     # Add placeholder nodes for future phases
-    graph.add_node(NODE_PROCESS_DOCS, _process_docs_stub)
     graph.add_node(NODE_INVESTIGATE, _investigate_stub)
     graph.add_node(NODE_PRESENT_RESULTS, _present_results_stub)
 

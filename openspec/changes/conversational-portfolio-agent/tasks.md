@@ -22,14 +22,14 @@
 
 ## Fase 3 — Procesamiento de documentos (Sprint 3)
 
-- [ ] **3.1** Implementar nodo **PROCESS_DOCS**: detección de formato (PDF vs imagen)
-- [ ] **3.2** Integrar Docling para PDFs con texto seleccionable
-- [ ] **3.3** Integrar VLM (Claude Vision) para capturas de pantalla y PDFs escaneados
-- [ ] **3.4** Implementar clasificador de documento: ¿es estado de cuenta o hoja informativa?
-- [ ] **3.5** Para estados de cuenta: extraer lista de fondos + montos
-- [ ] **3.6** Para hojas informativas: guardar como fuente prioritaria para investigación
-- [ ] **3.7** Conectar PROCESS_DOCS al grafo principal
-- [ ] **3.8** Tests con fixtures reales: PDFs de estados de cuenta, capturas de celular, hojas informativas
+- [x] **3.1** Implementar nodo **PROCESS_DOCS**: detección de formato (PDF vs imagen)
+- [x] **3.2** Integrar Docling para PDFs con texto seleccionable
+- [x] **3.3** Integrar VLM (Claude Vision) para capturas de pantalla y PDFs escaneados
+- [x] **3.4** Implementar clasificador de documento: ¿es estado de cuenta o hoja informativa?
+- [x] **3.5** Para estados de cuenta: extraer lista de fondos + montos
+- [x] **3.6** Para hojas informativas: guardar como fuente prioritaria para investigación
+- [x] **3.7** Conectar PROCESS_DOCS al grafo principal
+- [x] **3.8** Tests con fixtures reales: PDFs de estados de cuenta, capturas de celular, hojas informativas
 
 ## Fase 4 — Investigación de fondos (Sprint 4)
 
