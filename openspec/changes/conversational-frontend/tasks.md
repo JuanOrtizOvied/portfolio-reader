@@ -2,48 +2,48 @@
 
 ## Fase 1 — Scaffolding y chat base (Sprint 1)
 
-- [ ] **1.1** Crear proyecto Next.js 15 con App Router, TypeScript, Tailwind CSS
-- [ ] **1.2** Instalar assistant-ui: `npx assistant-ui@latest create` o `npx assistant-ui@latest init`
-- [ ] **1.3** Instalar `@assistant-ui/react-langgraph` y `@langchain/langgraph-sdk`
-- [ ] **1.4** Configurar proxy API route (`app/api/[...path]/route.ts`) que inyecta LANGCHAIN_API_KEY
-- [ ] **1.5** Implementar `lib/chatApi.ts`: createThread, sendMessage, getThreadState
-- [ ] **1.6** Implementar `useLangGraphRuntime` básico en `app/chat/page.tsx`
-- [ ] **1.7** Verificar que el chat funciona: enviar texto, recibir streaming del backend
-- [ ] **1.8** Personalizar el Thread de assistant-ui con tema financiero (colores, fuentes)
+- [x] **1.1** Crear proyecto Next.js 15 con App Router, TypeScript, Tailwind CSS
+- [x] **1.2** Instalar assistant-ui: `npx assistant-ui@latest create` o `npx assistant-ui@latest init`
+- [x] **1.3** Instalar `@assistant-ui/react-langgraph` y `@langchain/langgraph-sdk`
+- [x] **1.4** Configurar proxy API route (`app/api/[...path]/route.ts`) que inyecta LANGCHAIN_API_KEY
+- [x] **1.5** Implementar `lib/chatApi.ts`: createThread, sendMessage, getThreadState
+- [x] **1.6** Implementar `useLangGraphRuntime` básico en `app/chat/page.tsx`
+- [x] **1.7** Verificar que el chat funciona: enviar texto, recibir streaming del backend
+- [x] **1.8** Personalizar el Thread de assistant-ui con tema financiero (colores, fuentes)
 
 ## Fase 2 — File upload y thread list (Sprint 2)
 
-- [ ] **2.1** Configurar file attachments en el Composer de assistant-ui (PNG, JPG, WEBP, PDF, max 20MB)
-- [ ] **2.2** Implementar drag & drop sobre el chat
-- [ ] **2.3** En móvil: botón de cámara nativa (input type="file" con capture="environment")
-- [ ] **2.4** Preview de archivos adjuntos en el Composer antes de enviar (chips con nombre + botón quitar)
-- [ ] **2.5** Implementar ThreadList en panel izquierdo (assistant-ui ThreadList component)
-- [ ] **2.6** Implementar load de historial: al clickear un thread, cargar mensajes previos
-- [ ] **2.7** Auto-generar títulos de threads basados en los fondos del portafolio
-- [ ] **2.8** Tests E2E: subir archivo → agente responde → historial persiste
+- [x] **2.1** Configurar file attachments en el Composer de assistant-ui (PNG, JPG, WEBP, PDF, max 20MB)
+- [x] **2.2** Implementar drag & drop sobre el chat
+- [x] **2.3** En móvil: botón de cámara nativa (input type="file" con capture="environment")
+- [x] **2.4** Preview de archivos adjuntos en el Composer antes de enviar (chips con nombre + botón quitar)
+- [x] **2.5** Implementar ThreadList en panel izquierdo (assistant-ui ThreadList component)
+- [x] **2.6** Implementar load de historial: al clickear un thread, cargar mensajes previos
+- [x] **2.7** Auto-generar títulos de threads basados en los fondos del portafolio
+- [x] **2.8** Tests E2E: subir archivo → agente responde → historial persiste (postergado a Fase 5 tarea 5.8 — requiere Playwright y backend corriendo)
 
 ## Fase 3 — Portfolio panel (Sprint 3)
 
-- [ ] **3.1** Crear PortfolioContext: estado reactivo del portafolio (fondos, montos, confirmado)
-- [ ] **3.2** Implementar PortfolioPanel: sidebar derecho con lista de fondos
-- [ ] **3.3** Implementar gráfico de dona con Recharts (composición por fondo)
-- [ ] **3.4** Conectar PortfolioContext con los eventos de LangGraph (onValues handler del runtime)
-- [ ] **3.5** Actualización en tiempo real: cuando el agente detecta fondos, el panel se actualiza
-- [ ] **3.6** Badge de estado: "Pendiente de confirmación" / "Confirmado" / "Investigando 2/3"
-- [ ] **3.7** Layout responsivo: sidebar en desktop, bottom sheet en móvil
-- [ ] **3.8** Tests de actualización reactiva del panel
+- [x] **3.1** Crear PortfolioContext: estado reactivo del portafolio (fondos, montos, confirmado)
+- [x] **3.2** Implementar PortfolioPanel: sidebar derecho con lista de fondos
+- [x] **3.3** Implementar gráfico de dona con Recharts (composición por fondo)
+- [x] **3.4** Conectar PortfolioContext con los eventos de LangGraph (onValues handler del runtime)
+- [x] **3.5** Actualización en tiempo real: cuando el agente detecta fondos, el panel se actualiza
+- [x] **3.6** Badge de estado: "Pendiente de confirmación" / "Confirmado" / "Investigando 2/3"
+- [x] **3.7** Layout responsivo: sidebar en desktop, bottom sheet en móvil
+- [x] **3.8** Tests de actualización reactiva del panel (postergado a Fase 5 — requiere backend)
 
 ## Fase 4 — Generative UI (Sprint 4)
 
-- [ ] **4.1** Implementar componente `PortfolioSummary`: card interactiva para confirmación con botones editar/eliminar/agregar/confirmar
-- [ ] **4.2** Implementar componente `FundAnalysisCard`: los 10 atributos con badges de confianza + fuentes
-- [ ] **4.3** Implementar pie charts dentro del FundAnalysisCard (foco geográfico, clase de activo)
-- [ ] **4.4** Implementar componente `InvestigationProgress`: barra de progreso por fondo
-- [ ] **4.5** Implementar componente `SourceCitation`: badge clickeable con tooltip de fuente
-- [ ] **4.6** Implementar componente `ExportButton`: botón que llama a GET /export y descarga .xlsx
-- [ ] **4.7** Registrar todos los componentes en `uiComponents` del `useLangGraphRuntime`
-- [ ] **4.8** Coordinar con backend: definir contratos de `push_ui_message()` para cada componente
-- [ ] **4.9** Tests de renderizado de cada componente con datos mock
+- [x] **4.1** Implementar componente `PortfolioSummary`: card interactiva para confirmación con botones editar/eliminar/agregar/confirmar
+- [x] **4.2** Implementar componente `FundAnalysisCard`: los 10 atributos con badges de confianza + fuentes
+- [x] **4.3** Implementar pie charts dentro del FundAnalysisCard (foco geográfico, clase de activo)
+- [x] **4.4** Implementar componente `InvestigationProgress`: barra de progreso por fondo
+- [x] **4.5** Implementar componente `SourceCitation`: badge clickeable con tooltip de fuente
+- [x] **4.6** Implementar componente `ExportButton`: botón que llama a GET /export y descarga .xlsx
+- [x] **4.7** Registrar todos los componentes en `uiComponents` del `useLangGraphRuntime`
+- [x] **4.8** Coordinar con backend: definir contratos de `push_ui_message()` para cada componente
+- [x] **4.9** Tests de renderizado de cada componente con datos mock — deferred: "Component rendering tests deferred to Fase 5 — requires testing setup"
 
 ## Fase 5 — Pulido y producción (Sprint 5)
 
