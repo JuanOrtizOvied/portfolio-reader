@@ -82,18 +82,56 @@ class MessageRecord(BaseModel):
 class ChatResponse(BaseModel):
     """Response from POST /api/v1/chat."""
 
-    session_id: str
-    message: str = Field(..., description="Agent reply")
+    session_id: str = Field(..., description="Session identifier — store this for subsequent calls")
+    message: str = Field(..., description="Agent reply in natural language")
     portfolio_funds: list[PortfolioFund] = Field(
         default_factory=list,
         description="Current portfolio state after processing this message",
     )
-    portfolio_confirmed: bool = False
-    investigation_complete: bool = False
+    portfolio_confirmed: bool = Field(
+        False,
+        description="True once the investor has explicitly confirmed the portfolio composition",
+    )
+    investigation_complete: bool = Field(
+        False,
+        description=(
+            "True when the agent has finished researching all funds. "
+            "At this point the /export endpoint is available."
+        ),
+    )
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "message": "He encontrado 3 fondos en su estado de cuenta. ¿Es correcto?",
+                "portfolio_funds": [
+                    {"nombre": "Credicorp Crecimiento", "gestora": "Credicorp Capital", "monto": 25000.0, "moneda": "PEN"}
+                ],
+                "portfolio_confirmed": False,
+                "investigation_complete": False,
+            }
+        }
+    }
 
 
 class HistoryResponse(BaseModel):
     """Response from GET /api/v1/chat/{session_id}/history."""
 
-    session_id: str
-    messages: list[dict[str, Any]] = Field(default_factory=list)
+    session_id: str = Field(..., description="Session identifier")
+    messages: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Conversation messages in chronological order (role + content)",
+    )
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                "messages": [
+                    {"role": "user", "content": "Hola, quiero analizar mi portafolio."},
+                    {"role": "assistant", "content": "¡Con gusto! Suba su estado de cuenta."},
+                ],
+            }
+        }
+    }

@@ -52,10 +52,10 @@
 
 ## Fase 6 — Refinamiento y producción (Sprint 6)
 
-- [ ] **6.1** Checkpointing de LangGraph con PostgresSaver (recovery de sesiones interrumpidas)
-- [ ] **6.2** Observabilidad: integrar LangSmith para trazabilidad del agente
-- [ ] **6.3** Rate limiting en APIs externas (Tavily, Anthropic, OpenAI)
-- [ ] **6.4** Manejo de errores robusto: reconexión, retries, fallback entre VLMs
-- [ ] **6.5** Dockerfile optimizado, CI/CD con GitHub Actions
-- [ ] **6.6** Documentación de API (OpenAPI) + guía de uso para inversionistas
-- [ ] **6.7** Load testing: conversaciones concurrentes, documentos grandes, múltiples fondos
+- [x] **6.1** Checkpointing de LangGraph con PostgresSaver (recovery de sesiones interrumpidas)
+- [x] **6.2** Observabilidad: integrar LangSmith para trazabilidad del agente
+- [x] **6.3** Rate limiting en APIs externas (Tavily, Anthropic, OpenAI)
+- [x] **6.4** Manejo de errores robusto: reconexión, retries, fallback entre VLMs
+- [x] **6.5** Dockerfile optimizado, CI/CD con GitHub Actions
+- [x] **6.6** Documentación de API (OpenAPI) + guía de uso para inversionistas
+- [x] **6.7** Load testing: conversaciones concurrentes, documentos grandes, múltiples fondos

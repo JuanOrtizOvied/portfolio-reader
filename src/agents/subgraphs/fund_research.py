@@ -26,6 +26,7 @@ from src.agents.state import FundAnalysisState, FundAttributeState, PortfolioFun
 from src.agents.tools.tavily_search import search_fund_web
 from src.agents.tools.validation import validate_fund_extraction
 from src.core.config import get_settings
+from src.core.resilience import llm_retry
 from src.prompts.extraction import (
     EXTRACTION_SYSTEM_PROMPT,
     FundExtractionResult,
@@ -166,7 +167,9 @@ def _extract_attributes_via_llm(
     """Call Claude to extract the 10 fund attributes from gathered text.
 
     Returns a raw dict matching FundExtractionResult structure.
-    Falls back to all-unavailable attributes if LLM fails.
+    Falls back to all-unavailable attributes if LLM fails after retries.
+    The inner ``_invoke`` function is decorated with ``llm_retry`` for
+    automatic exponential back-off on transient Anthropic API errors.
     """
     if llm is None:
         llm = _build_llm()
@@ -178,13 +181,16 @@ def _extract_attributes_via_llm(
         web_results=web_results,
     )
 
-    try:
-        response = llm.invoke([
+    @llm_retry
+    def _invoke() -> str:
+        response = llm.invoke([  # type: ignore[union-attr]
             SystemMessage(content=EXTRACTION_SYSTEM_PROMPT),
             HumanMessage(content=user_prompt),
         ])
+        return str(response.content).strip()
 
-        raw = str(response.content).strip()
+    try:
+        raw = _invoke()
 
         # Strip markdown code fences if present
         if raw.startswith("```"):
@@ -196,7 +202,7 @@ def _extract_attributes_via_llm(
 
     except (json.JSONDecodeError, Exception) as exc:
         logger.warning(
-            "LLM extraction failed for fund '%s': %s",
+            "LLM extraction failed for fund '%s' after retries: %s",
             fund_name,
             exc,
         )

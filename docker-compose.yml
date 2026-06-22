@@ -12,6 +12,14 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - TAVILY_API_KEY=${TAVILY_API_KEY:-}
       - DEBUG=false
+      # LangSmith tracing (optional — leave blank to disable)
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-false}
+      - LANGCHAIN_ENDPOINT=${LANGCHAIN_ENDPOINT:-https://api.smith.langchain.com}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY:-}
+      - LANGSMITH_PROJECT=${LANGSMITH_PROJECT:-portfolio-advisor}
+      # Rate limits
+      - ANTHROPIC_RATE_LIMIT_RPM=${ANTHROPIC_RATE_LIMIT_RPM:-50}
+      - TAVILY_RATE_LIMIT_RPM=${TAVILY_RATE_LIMIT_RPM:-100}
     depends_on:
       db:
         condition: service_healthy

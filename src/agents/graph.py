@@ -1,18 +1,23 @@
 """Main LangGraph StateGraph for the portfolio advisor agent.
 
-Graph topology (Fase 2-4):
+Graph topology (Fase 2-5):
 
     START → ROUTER → conditional_edge → {CHAT, CONFIRM_PORTFOLIO, UPDATE_PORTFOLIO,
                                           PROCESS_DOCS, PRESENT_RESULTS}
 
     CONFIRM_PORTFOLIO → conditional_edge → INVESTIGATE (if confirmed) | END
 
-Placeholder edges for future phases:
-    PRESENT_RESULTS is wired as a stub until Phase 5.
+Task 6.1: The graph now accepts an optional LangGraph checkpointer so that
+interrupted conversations can be recovered from PostgreSQL.  When no
+checkpointer is provided (dev / test mode), the graph runs with in-memory
+state only — behaviour is identical to previous phases.
 """
 
 from __future__ import annotations
 
+from typing import Any
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
 from src.agents.nodes.chat import chat_node
@@ -40,29 +45,9 @@ NODE_ROUTER = "router"
 NODE_CHAT = "chat"
 NODE_CONFIRM_PORTFOLIO = "confirm_portfolio"
 NODE_UPDATE_PORTFOLIO = "update_portfolio"
-
-# Placeholder node names (implemented in later phases)
 NODE_PROCESS_DOCS = "process_docs"
 NODE_INVESTIGATE = "investigate"
 NODE_PRESENT_RESULTS = "present_results"
-
-
-# ---------------------------------------------------------------------------
-# Placeholder stubs for future phases
-# ---------------------------------------------------------------------------
-
-
-def _present_results_stub(state: ConversationState) -> dict:
-    """Stub for PRESENT_RESULTS node (kept for reference — replaced in Phase 5)."""
-    from langchain_core.messages import AIMessage
-
-    return {
-        "messages": [
-            AIMessage(
-                content="La presentación de resultados estará disponible cuando se complete la investigación."
-            )
-        ]
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -98,23 +83,27 @@ def _route_after_confirm(state: ConversationState) -> str:
 # ---------------------------------------------------------------------------
 
 
-def build_graph() -> StateGraph:
-    """Construct and compile the portfolio advisor StateGraph."""
+def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
+    """Construct and compile the portfolio advisor StateGraph.
+
+    Args:
+        checkpointer: Optional LangGraph checkpoint saver.  Pass a
+            ``PostgresSaver`` instance to enable persistent session recovery.
+            When ``None`` the compiled graph uses in-memory state (suitable
+            for development and testing).
+
+    Returns:
+        A compiled LangGraph ``CompiledGraph``.
+    """
     graph = StateGraph(ConversationState)
 
-    # Add core nodes
+    # Add all nodes
     graph.add_node(NODE_ROUTER, router_node)
     graph.add_node(NODE_CHAT, chat_node)
     graph.add_node(NODE_CONFIRM_PORTFOLIO, confirm_portfolio_node)
     graph.add_node(NODE_UPDATE_PORTFOLIO, update_portfolio_node)
-
-    # Add Phase 3 node — real implementation
     graph.add_node(NODE_PROCESS_DOCS, process_docs_node)
-
-    # Add Phase 4 node — real implementation
     graph.add_node(NODE_INVESTIGATE, investigate_node)
-
-    # Add Phase 5 node — real implementation
     graph.add_node(NODE_PRESENT_RESULTS, present_results_node)
 
     # Entry point → ROUTER
@@ -133,7 +122,7 @@ def build_graph() -> StateGraph:
         },
     )
 
-    # All terminal nodes → END (except CONFIRM_PORTFOLIO which may chain to INVESTIGATE)
+    # Terminal edges
     graph.add_edge(NODE_CHAT, END)
     graph.add_edge(NODE_UPDATE_PORTFOLIO, END)
     graph.add_edge(NODE_PROCESS_DOCS, END)
@@ -150,10 +139,15 @@ def build_graph() -> StateGraph:
         },
     )
 
-    return graph
+    return graph.compile(checkpointer=checkpointer)
 
 
-# Compiled graph singleton — import this in the API routes
-portfolio_graph = build_graph().compile()
+# ---------------------------------------------------------------------------
+# Module-level singleton — no checkpointer (in-memory, backward compatible)
+# ---------------------------------------------------------------------------
+
+# The lifespan hook in main.py will call build_graph(checkpointer=...) and
+# replace this reference when a PostgreSQL connection is available.
+portfolio_graph = build_graph()
 
 __all__ = ["build_graph", "portfolio_graph"]

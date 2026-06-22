@@ -33,16 +33,37 @@ def _get_sessions() -> dict:
     "/chat/{session_id}/export",
     summary="Export fund analysis to Excel",
     response_class=StreamingResponse,
+    response_description="Excel workbook (.xlsx) with one sheet per fund and a summary sheet",
+    responses={
+        200: {
+            "content": {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                    "schema": {"type": "string", "format": "binary"}
+                }
+            },
+            "description": (
+                "Downloadable .xlsx file. The workbook contains:\n"
+                "- A **Summary** sheet listing all funds with key metrics.\n"
+                "- One sheet per fund with all 10 extracted attributes and their sources."
+            ),
+        },
+        404: {"description": "Session not found"},
+        422: {"description": "Investigation not yet complete for this session"},
+    },
 )
 async def export_excel(session_id: str) -> StreamingResponse:
-    """Download the investigation results for a session as an Excel file.
+    """Download the fund analysis for a session as an Excel workbook.
+
+    The workbook is generated on demand from the investigation results stored
+    in the session.  Call this endpoint only after the agent has completed the
+    investigation (``investigation_complete: true`` in the chat response).
 
     Returns:
-        A downloadable .xlsx file with one sheet per fund and a summary sheet.
+        A ``Content-Disposition: attachment`` response with the .xlsx file.
 
     Raises:
-        404 if the session does not exist.
-        422 if investigation has not been completed for this session.
+        404: Session not found.
+        422: Investigation not yet complete — confirm the portfolio first.
     """
     sessions = _get_sessions()
 

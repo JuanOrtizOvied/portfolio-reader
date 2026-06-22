@@ -17,7 +17,14 @@ from src.agents.state import ConversationState
 from src.api.schemas.conversation import ChatResponse, HistoryResponse
 from src.core.config import get_settings
 
-router = APIRouter(tags=["chat"])
+router = APIRouter(
+    tags=["chat"],
+    responses={
+        404: {"description": "Session not found"},
+        422: {"description": "Validation error — missing message/files or bad format"},
+        415: {"description": "Unsupported file type"},
+    },
+)
 
 # ---------------------------------------------------------------------------
 # In-memory session store
@@ -73,21 +80,62 @@ def _extract_last_ai_message(state: ConversationState) -> str:
 # ---------------------------------------------------------------------------
 
 
-@router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
+@router.post(
+    "/chat",
+    response_model=ChatResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Send a message to the portfolio advisor",
+    response_description="Agent reply, current portfolio state, and session metadata",
+    responses={
+        200: {
+            "description": "Successful agent reply",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "message": (
+                            "He encontrado 3 fondos de inversión en su estado de cuenta: "
+                            "Credicorp Crecimiento (S/ 25,000), Interfondos Renta Fija (S/ 15,000), "
+                            "y Sura Acciones Perú (USD 5,000). ¿Es correcto?"
+                        ),
+                        "portfolio_funds": [
+                            {
+                                "nombre": "Credicorp Crecimiento",
+                                "gestora": "Credicorp Capital",
+                                "monto": 25000.0,
+                                "moneda": "PEN",
+                            }
+                        ],
+                        "portfolio_confirmed": False,
+                        "investigation_complete": False,
+                    }
+                }
+            },
+        }
+    },
+)
 async def chat(
-    session_id: str | None = Form(None),
-    message: str | None = Form(None),
-    files: list[UploadFile] = File(default=[]),
+    session_id: str | None = Form(None, description="Existing session ID (omit to start a new conversation)"),
+    message: str | None = Form(None, description="Text message from the investor"),
+    files: list[UploadFile] = File(
+        default=[],
+        description="PDF or image files (account statements, fund fact-sheets). Allowed: PDF, PNG, JPG, WEBP.",
+    ),
 ) -> ChatResponse:
-    """
-    Send a message to the portfolio advisor agent.
+    """Send a message (and optional file attachments) to the portfolio advisor agent.
 
-    Accepts multipart/form-data with:
-    - session_id (optional): existing session; creates a new one if absent
-    - message (optional): text from the investor
-    - files (optional): PNG, JPG, WEBP, or PDF attachments
+    The agent maintains conversation state across calls within the same session.
+    On the first call, omit ``session_id`` — the response will include the new ID
+    for use in subsequent requests.
 
-    At least one of `message` or `files` must be provided.
+    **Typical conversation flow:**
+
+    1. Upload account statement → agent extracts fund list.
+    2. Correct or confirm the fund list via text messages.
+    3. Confirm portfolio → agent investigates each fund and reports results.
+    4. Call ``GET /chat/{session_id}/export`` to download the Excel report.
+
+    At least one of ``message`` or ``files`` must be provided.
     """
     if not message and not files:
         raise HTTPException(
@@ -164,9 +212,30 @@ async def chat(
     "/chat/{session_id}/history",
     response_model=HistoryResponse,
     status_code=status.HTTP_200_OK,
+    summary="Get conversation history",
+    response_description="All messages in the session, ordered chronologically",
+    responses={
+        200: {
+            "content": {
+                "application/json": {
+                    "example": {
+                        "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "messages": [
+                            {"role": "user", "content": "Hola, quiero analizar mi portafolio."},
+                            {"role": "assistant", "content": "¡Claro! Por favor suba su estado de cuenta."},
+                        ],
+                    }
+                }
+            }
+        }
+    },
 )
 async def get_history(session_id: str) -> HistoryResponse:
-    """Return the full conversation history for a session."""
+    """Return the full conversation history for a session.
+
+    Messages are returned in chronological order with ``role`` set to
+    ``"user"`` or ``"assistant"``.
+    """
     if session_id not in _sessions:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

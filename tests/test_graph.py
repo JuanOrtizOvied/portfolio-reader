@@ -69,8 +69,8 @@ def test_graph_compiles() -> None:
 
 
 def test_build_graph_returns_compiled_graph() -> None:
-    """build_graph() must return a compilable graph each time."""
-    g = build_graph().compile()
+    """build_graph() must return a compiled graph each time."""
+    g = build_graph()
     assert g is not None
 
 
