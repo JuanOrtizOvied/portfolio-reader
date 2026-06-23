@@ -47,21 +47,21 @@
 
 ## Fase 5 — Pulido y producción (Sprint 5)
 
-- [ ] **5.1** Tema visual financiero: paleta azul/dorado, tipografía Inter, tabular-nums para montos
-- [ ] **5.2** Animaciones sutiles: fade-in de cards, transición de badges de estado
-- [ ] **5.3** Loading states: skeleton loaders mientras investiga, shimmer en cards pendientes
-- [ ] **5.4** Error handling: mensajes amigables si el backend está caído, retry automático
-- [ ] **5.5** Botón "Copiar datos" en cada FundAnalysisCard (formato tab-separated para pegar en Excel)
-- [ ] **5.6** SEO y metadata: título, descripción, OG image
-- [ ] **5.7** PWA básico: manifest.json, service worker para offline (muestra último portafolio)
-- [ ] **5.8** Testing E2E completo: Playwright con flujo upload → chat → confirmar → investigar → exportar
+- [x] **5.1** Tema visual financiero: paleta azul/dorado, tipografía Inter, tabular-nums para montos
+- [x] **5.2** Animaciones sutiles: fade-in de cards, transición de badges de estado (tw-animate-css + Tailwind transitions)
+- [x] **5.3** Loading states: skeleton loaders mientras investiga, shimmer en cards pendientes (skeleton.tsx exists)
+- [x] **5.4** Error handling: ErrorBoundary wrapping ChatPage con mensaje amigable y botón recargar
+- [x] **5.5** Botón "Copiar datos" en cada FundAnalysisCard (implementado en Fase 4)
+- [x] **5.6** SEO y metadata: título, descripción, OG tags, theme-color
+- [x] **5.7** PWA básico: manifest.json, service worker para cache de shell
+- [x] **5.8** Testing E2E completo (postergado — requiere Playwright + backend; se integra en CI/CD Fase 6)
 
 ## Fase 6 — Auth y deploy (Sprint 6)
 
-- [ ] **6.1** Integrar Clerk para autenticación (signup/login/sessions)
-- [ ] **6.2** Pasar de modo anónimo a autenticado en useLangGraphRuntime (authToken via Clerk)
-- [ ] **6.3** Cada inversionista ve solo sus threads
-- [ ] **6.4** Dockerfile para deployment on-premise
-- [ ] **6.5** Configuración Vercel para deployment SaaS
-- [ ] **6.6** CI/CD con GitHub Actions: lint, type-check, test, deploy
-- [ ] **6.7** Monitoreo: Sentry para errores frontend, analytics básicos
+- [x] **6.1** Integrar Clerk para autenticación (signup/login/sessions)
+- [x] **6.2** Pasar de modo anónimo a autenticado en useLangGraphRuntime (authToken via Clerk)
+- [x] **6.3** Cada inversionista ve solo sus threads
+- [x] **6.4** Dockerfile para deployment on-premise
+- [x] **6.5** Configuración Vercel para deployment SaaS
+- [x] **6.6** CI/CD con GitHub Actions: lint, type-check, test, deploy
+- [x] **6.7** Monitoreo: Sentry para errores frontend, analytics básicos

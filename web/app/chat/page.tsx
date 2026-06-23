@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { AssistantRuntimeProvider } from "@assistant-ui/react";
 import { useLangGraphRuntime } from "@assistant-ui/react-langgraph";
 import { Thread } from "@/components/assistant-ui/thread";
@@ -23,6 +24,7 @@ import {
   getThreadState,
   sendMessage,
   langGraphThreadListAdapter,
+  configureUserId,
 } from "@/lib/chatApi";
 
 type AttachmentError = {
@@ -248,8 +250,10 @@ function MobilePortfolioSheet() {
 
 export default function ChatPage() {
   return (
-    <PortfolioProvider>
-      <ChatInner />
-    </PortfolioProvider>
+    <ErrorBoundary>
+      <PortfolioProvider>
+        <ChatInner />
+      </PortfolioProvider>
+    </ErrorBoundary>
   );
 }
