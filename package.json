@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-reader",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"yarn dev:backend\" \"yarn dev:frontend\"",
+    "dev:backend": "cd . && uv run uvicorn src.api.main:app --reload --port 8000",
+    "dev:frontend": "cd web && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}
