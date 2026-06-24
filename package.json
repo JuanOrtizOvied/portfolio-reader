@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"yarn dev:backend\" \"yarn dev:frontend\"",
-    "dev:backend": "cd . && uv run uvicorn src.api.main:app --reload --port 8000",
+    "dev:backend": "uv run langgraph dev --no-browser --port 8000",
     "dev:frontend": "cd web && npm run dev"
   },
   "devDependencies": {

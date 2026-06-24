@@ -424,22 +424,66 @@ Ask if the investor has documents from other asset managers.
 Keep the response concise (3-5 sentences max)."""
 
 
+def _extract_files_from_messages(state: ConversationState) -> list[dict[str, Any]]:
+    """Extract file bytes from image_url content parts in the last HumanMessage.
+
+    When running behind LangGraph Platform (langgraph dev), attachments arrive
+    as base64 data URLs inside the message content — not via _pending_files.
+    """
+    messages = state.get("messages", [])
+    for msg in reversed(messages):
+        if hasattr(msg, "type") and msg.type == "human" and isinstance(msg.content, list):
+            files: list[dict[str, Any]] = []
+            for i, part in enumerate(msg.content):
+                if not isinstance(part, dict):
+                    continue
+                url: str | None = None
+                if part.get("type") == "image_url":
+                    inner = part.get("image_url", {})
+                    url = inner.get("url", "") if isinstance(inner, dict) else ""
+                elif part.get("type") == "image":
+                    source = part.get("source", {})
+                    if isinstance(source, dict) and source.get("type") == "base64":
+                        media = source.get("media_type", "image/png")
+                        url = f"data:{media};base64,{source.get('data', '')}"
+
+                if url and url.startswith("data:"):
+                    try:
+                        header, b64data = url.split(",", 1)
+                        mime = header.split(":")[1].split(";")[0] if ":" in header else "image/png"
+                        ext_map = {
+                            "image/png": ".png",
+                            "image/jpeg": ".jpg",
+                            "image/webp": ".webp",
+                            "application/pdf": ".pdf",
+                        }
+                        ext = ext_map.get(mime, ".png")
+                        files.append({
+                            "filename": f"attachment_{i + 1}{ext}",
+                            "bytes": base64.b64decode(b64data),
+                        })
+                    except Exception:
+                        continue
+            if files:
+                return files
+    return []
+
+
 def process_docs_node(state: ConversationState) -> dict:
     """PROCESS_DOCS node — entry point for document processing.
 
-    Processes all documents referenced in the state's uploaded_documents
-    or from file references embedded in the last message.
-
-    This node is called from file_bytes stored in state["_pending_files"]
-    (injected by the API layer) or from uploaded_documents already in state.
+    Processes documents from:
+    1. state["_pending_files"] (injected by custom FastAPI layer), or
+    2. base64 image_url parts in the last HumanMessage (LangGraph Platform).
 
     Returns partial state update with:
     - uploaded_documents: updated list (appended with new docs)
     - portfolio_funds: updated list (appended with newly extracted funds)
     - messages: [AIMessage] summarising what was processed
     """
-    # Retrieve pending raw files injected by the API layer
     pending_files: list[dict[str, Any]] = state.get("_pending_files", [])  # type: ignore[typeddict-item]
+    if not pending_files:
+        pending_files = _extract_files_from_messages(state)
 
     existing_documents: list[UploadedDocumentState] = list(state.get("uploaded_documents", []))
     existing_funds: list[PortfolioFundState] = list(state.get("portfolio_funds", []))

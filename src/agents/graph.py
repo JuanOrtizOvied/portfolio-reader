@@ -83,21 +83,14 @@ def _route_after_confirm(state: ConversationState) -> str:
 # ---------------------------------------------------------------------------
 
 
-def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
-    """Construct and compile the portfolio advisor StateGraph.
+def create_graph() -> StateGraph:
+    """Assemble the portfolio advisor StateGraph (uncompiled).
 
-    Args:
-        checkpointer: Optional LangGraph checkpoint saver.  Pass a
-            ``PostgresSaver`` instance to enable persistent session recovery.
-            When ``None`` the compiled graph uses in-memory state (suitable
-            for development and testing).
-
-    Returns:
-        A compiled LangGraph ``CompiledGraph``.
+    Returns the raw StateGraph suitable for ``langgraph dev`` (which adds its
+    own checkpointer) or for manual compilation via ``build_graph()``.
     """
     graph = StateGraph(ConversationState)
 
-    # Add all nodes
     graph.add_node(NODE_ROUTER, router_node)
     graph.add_node(NODE_CHAT, chat_node)
     graph.add_node(NODE_CONFIRM_PORTFOLIO, confirm_portfolio_node)
@@ -106,10 +99,8 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
     graph.add_node(NODE_INVESTIGATE, investigate_node)
     graph.add_node(NODE_PRESENT_RESULTS, present_results_node)
 
-    # Entry point → ROUTER
     graph.add_edge(START, NODE_ROUTER)
 
-    # ROUTER → conditional dispatch
     graph.add_conditional_edges(
         NODE_ROUTER,
         _route_by_intent,
@@ -122,14 +113,12 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
         },
     )
 
-    # Terminal edges
     graph.add_edge(NODE_CHAT, END)
     graph.add_edge(NODE_UPDATE_PORTFOLIO, END)
     graph.add_edge(NODE_PROCESS_DOCS, END)
     graph.add_edge(NODE_INVESTIGATE, END)
     graph.add_edge(NODE_PRESENT_RESULTS, END)
 
-    # CONFIRM_PORTFOLIO → INVESTIGATE (if confirmed) or END
     graph.add_conditional_edges(
         NODE_CONFIRM_PORTFOLIO,
         _route_after_confirm,
@@ -139,15 +128,26 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
         },
     )
 
-    return graph.compile(checkpointer=checkpointer)
+    return graph
+
+
+def build_graph(checkpointer: BaseCheckpointSaver | None = None) -> Any:
+    """Compile the graph with an optional checkpointer.
+
+    Used by the custom FastAPI lifespan to wire PostgresSaver.
+    """
+    return create_graph().compile(checkpointer=checkpointer)
 
 
 # ---------------------------------------------------------------------------
-# Module-level singleton — no checkpointer (in-memory, backward compatible)
+# Exports
 # ---------------------------------------------------------------------------
 
-# The lifespan hook in main.py will call build_graph(checkpointer=...) and
-# replace this reference when a PostgreSQL connection is available.
+# Uncompiled graph — used by ``langgraph dev`` via langgraph.json
+graph = create_graph()
+
+# Compiled singleton — used by the custom FastAPI server (main.py lifespan
+# replaces this with a checkpointed version when PostgreSQL is available).
 portfolio_graph = build_graph()
 
-__all__ = ["build_graph", "portfolio_graph"]
+__all__ = ["build_graph", "create_graph", "graph", "portfolio_graph"]

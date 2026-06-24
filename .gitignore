@@ -18,7 +18,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# lib/
 lib64/
 parts/
 sdist/
@@ -177,3 +177,5 @@ pyrightconfig.json
 # Local AI runtime state
 .atl/
 node_modules/
+# langgraph
+*.pckl
